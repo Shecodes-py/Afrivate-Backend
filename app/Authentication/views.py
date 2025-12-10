@@ -35,7 +35,7 @@ class RegisterView(generics.CreateAPIView):
 
         return Response({
             #"id": user.id,
-            "message": "User registered successfully",
+            "message": "User registered successfully, Check your mail for email verification link",
             "user": {
                 "username": user.username,
                 "email": user.email,
@@ -207,3 +207,38 @@ class WaitlistEmailView(generics.GenericAPIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response({"message": "Email added to waitlist successfully"}, status=status.HTTP_201_CREATED)
+'''
+class VerifyEmail(generics.GenericAPIView):
+
+    def post(self, request, *args, **kwargs):
+        
+        # get user email
+    
+        # create email payload
+
+        # get redirect link
+
+        # create a token generator
+
+        # move this to utils
+        user = CustomUser.objects.get(email=email) 
+                
+        subject = "Verify Email"
+        message = f"""
+            Dear {user.username},
+            Your email has been successfully verified 
+                a redirect link to login page. {link}
+
+            If you didn't request this, please ignore this email.
+            This otp will expire in 10 minutes. 
+            """
+        try:
+            email_message = EmailMessage(subject=subject,
+                                        body=message,
+                                            from_email=settings.DEFAULT_FROM_EMAIL, 
+                                            to=[email]
+                                            )
+            # Send the email, silencing any errors that occur
+            email_message.send(fail_silently=False)
+            
+'''

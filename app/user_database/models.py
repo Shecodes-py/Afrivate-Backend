@@ -13,6 +13,9 @@ class CustomUser(AbstractUser):
     email = models.EmailField(unique=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, blank=False)
     bio = models.TextField(blank=True, null=True)
+    
+    # verifying email
+    is_email_verified = models.BooleanField(default=False)
 
     # Field to store the OTP secret key
     # otp_secret_key = models.CharField(max_length=32, null=True, blank=True)
