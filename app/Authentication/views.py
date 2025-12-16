@@ -204,9 +204,32 @@ class WaitlistEmailView(generics.GenericAPIView):
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response({"message": "Email added to waitlist successfully"}, status=status.HTTP_201_CREATED)
+        
+        if serializer.is_valid():
+            try:
+                user = serializer.save()
+                
+                # SEND CONFIRMATION EMAIL
+
+                return Response({
+                    "success": True,
+                    'message': "Check your email for confirmation",
+                    'email': user.email
+                    },
+                    status=status.HTTP_201_CREATED)
+                
+            except Exception as e:
+                return Response({
+                   'success': False,
+                   'message': ' An error occured. Please try again.' 
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            
+        return Response({
+            "message": "Email added to waitlist successfully",
+            'errors': serializer.errors
+            },status=status.HTTP_201_CREATED)
+    
 '''
 class VerifyEmail(generics.GenericAPIView):
 
@@ -242,3 +265,5 @@ class VerifyEmail(generics.GenericAPIView):
             email_message.send(fail_silently=False)
             
 '''
+
+# waitlist stats view
